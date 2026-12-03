@@ -5,6 +5,7 @@ import AddLead from "./AddLead";
 import EditLead from "./EditLead";
 import LeadDetails from "./LeadDetails";
 import Analytics from "./Analytics";
+import Settings from "./Settings";
 import "./Dashboard.css";
 
 function Dashboard({ admin, onLogout }) {
@@ -211,9 +212,13 @@ function Dashboard({ admin, onLogout }) {
           >
             <span>▥</span> Analytics
           </button>
-          <a href="#settings" className="nav-link">
+          <button
+            type="button"
+            className={`nav-link ${activePage === "settings" ? "active" : ""}`}
+            onClick={() => setActivePage("settings")}
+          >
             <span>⚙</span> Settings
-          </a>
+          </button>
         </nav>
 
         <div className="sidebar-bottom">
@@ -252,6 +257,8 @@ function Dashboard({ admin, onLogout }) {
         <section className="dashboard-content" id="overview">
           {activePage === "analytics" ? (
             <Analytics leads={leads} loading={loading} />
+          ) : activePage === "settings" ? (
+            <Settings admin={admin} onLogout={onLogout} />
           ) : (
             <>
               <div className="welcome-section">

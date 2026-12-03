@@ -1,0 +1,125 @@
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.settings-header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  color: #172033;
+}
+
+.settings-header p {
+  margin: 0;
+  color: #778197;
+  font-size: 14px;
+}
+
+.settings-card {
+  background: #ffffff;
+  border: 1px solid #e8ebf1;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 14px rgba(20, 35, 60, 0.04);
+}
+
+.settings-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.settings-card h2 {
+  margin: 0 0 7px;
+  color: #172033;
+  font-size: 18px;
+}
+
+.settings-card p {
+  margin: 0;
+  color: #778197;
+  font-size: 13px;
+}
+
+.settings-avatar {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e8f0ff;
+  color: #3974df;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.settings-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-field label {
+  color: #4c566b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #e2e6ed;
+  border-radius: 8px;
+  background: #f8f9fc;
+  color: #354056;
+  font-size: 14px;
+  outline: none;
+}
+
+.account-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.settings-logout {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #d64545;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.settings-logout:hover {
+  background: #ffe0e0;
+}
+
+@media (max-width: 600px) {
+  .settings-card {
+    padding: 18px;
+  }
+
+  .settings-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .account-settings {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
