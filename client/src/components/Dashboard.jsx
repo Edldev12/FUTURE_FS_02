@@ -17,6 +17,7 @@ function Dashboard({ admin, onLogout }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [detailsLead, setDetailsLead] = useState(null);
+  const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
     let isMounted = true;
@@ -289,6 +290,15 @@ function Dashboard({ admin, onLogout }) {
                 <option value="contacted">Contacted</option>
                 <option value="converted">Converted</option>
               </select>
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value)}
+              >
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="name-asc">Name (A–Z)</option>
+                <option value="name-desc">Name (Z–A)</option>
+              </select>
             </div>
 
             {error ? (
@@ -323,11 +333,22 @@ function Dashboard({ admin, onLogout }) {
 
                   <tbody>
                     {[...filteredLeads]
-                      .sort(
-                        (a, b) =>
-                          new Date(b.created_at) -
-                          new Date(a.created_at)
-                      )
+                      .sort((a, b) => {
+                        switch (sortBy) {
+                          case "oldest":
+                            return new Date(a.created_at) - new Date(b.created_at);
+
+                          case "name-asc":
+                            return a.name.localeCompare(b.name);
+
+                          case "name-desc":
+                            return b.name.localeCompare(a.name);
+
+                          case "newest":
+                          default:
+                            return new Date(b.created_at) - new Date(a.created_at);
+                        }
+                      })
                       .slice(0, 5)
                       .map((lead) => (
 
