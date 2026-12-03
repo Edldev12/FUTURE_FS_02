@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import AddLead from "./AddLead";
+import EditLead from "./EditLead";
 import "./Dashboard.css";
 
 function Dashboard({ admin, onLogout }) {
@@ -10,6 +11,7 @@ function Dashboard({ admin, onLogout }) {
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [isAddLeadOpen, setIsAddLeadOpen] = useState(false);
+  const [selectedLead, setSelectedLead] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -230,6 +232,7 @@ function Dashboard({ admin, onLogout }) {
                 <p>Add your first lead to get started.</p>
               </div>
             ) : (
+
               <div className="leads-table-wrapper">
                 <table className="leads-table">
                   <thead>
@@ -239,6 +242,7 @@ function Dashboard({ admin, onLogout }) {
                       <th>Source</th>
                       <th>Status</th>
                       <th>Date Added</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
 
@@ -269,25 +273,31 @@ function Dashboard({ admin, onLogout }) {
                           <td>{lead.source || "—"}</td>
 
                           <td>
-                            <span
-                              className={`status-badge ${lead.status}`}
-                            >
+                            <span className={`status-badge ${lead.status}`}>
                               {lead.status}
                             </span>
                           </td>
 
                           <td>
                             {lead.created_at
-                              ? new Date(
-                                lead.created_at
-                              ).toLocaleDateString()
+                              ? new Date(lead.created_at).toLocaleDateString()
                               : "—"}
+                          </td>
+
+                          <td>
+                            <button
+                              className="edit-lead-button"
+                              onClick={() => setSelectedLead(lead)}
+                            >
+                              Edit
+                            </button>
                           </td>
                         </tr>
                       ))}
                   </tbody>
                 </table>
               </div>
+
             )}
           </section>
         </section>
@@ -299,6 +309,13 @@ function Dashboard({ admin, onLogout }) {
           onLeadAdded={() =>
             setRefreshKey((key) => key + 1)
           }
+        />
+      )}
+      {selectedLead && (
+        <EditLead
+          lead={selectedLead}
+          onClose={() => setSelectedLead(null)}
+          onLeadUpdated={() => setRefreshKey((key) => key + 1)}
         />
       )}
     </div>

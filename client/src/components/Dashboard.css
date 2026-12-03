@@ -427,6 +427,21 @@
   background: #244bd4;
 }
 
+.edit-lead-button {
+  padding: 7px 12px;
+  border: 1px solid #dce4ff;
+  border-radius: 7px;
+  background: #edf2ff;
+  color: #315efb;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.edit-lead-button:hover {
+  background: #dce6ff;
+}
+
 @media (max-width: 600px) {
   .lead-header-actions {
     flex-wrap: wrap;
