@@ -13,6 +13,8 @@ function Dashboard({ admin, onLogout }) {
   const [isAddLeadOpen, setIsAddLeadOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
   const [deletingLeadId, setDeletingLeadId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   useEffect(() => {
     let isMounted = true;
@@ -67,6 +69,19 @@ function Dashboard({ admin, onLogout }) {
     }
   };
   const totalLeads = leads.length;
+
+  const filteredLeads = leads.filter((lead) => {
+    const search = searchTerm.toLowerCase().trim();
+
+    const matchesSearch =
+      lead.name?.toLowerCase().includes(search) ||
+      lead.email?.toLowerCase().includes(search);
+
+    const matchesStatus =
+      statusFilter === "all" || lead.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
 
   const newLeads = leads.filter(
     (lead) => lead.status === "new"
@@ -238,6 +253,25 @@ function Dashboard({ admin, onLogout }) {
               </div>
             </div>
 
+            <div className="lead-filters">
+              <input
+                type="text"
+                placeholder="Search by name or email..."
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+              />
+
+              <select
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+              >
+                <option value="all">All Statuses</option>
+                <option value="new">New</option>
+                <option value="contacted">Contacted</option>
+                <option value="converted">Converted</option>
+              </select>
+            </div>
+
             {error ? (
               <div className="empty-leads">
                 <h3>Unable to load leads</h3>
@@ -269,7 +303,7 @@ function Dashboard({ admin, onLogout }) {
                   </thead>
 
                   <tbody>
-                    {[...leads]
+                    {[...filteredLeads]
                       .sort(
                         (a, b) =>
                           new Date(b.created_at) -
@@ -277,6 +311,7 @@ function Dashboard({ admin, onLogout }) {
                       )
                       .slice(0, 5)
                       .map((lead) => (
+
                         <tr key={lead.id}>
                           <td>
                             <div className="lead-person">
