@@ -406,6 +406,33 @@
   color: #22a568;
 }
 
+.lead-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.add-lead-button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #315efb;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.add-lead-button:hover {
+  background: #244bd4;
+}
+
+@media (max-width: 600px) {
+  .lead-header-actions {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 1050px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

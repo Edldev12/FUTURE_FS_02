@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
+import AddLead from "./AddLead";
 import "./Dashboard.css";
 
 function Dashboard({ admin, onLogout }) {
@@ -8,6 +9,7 @@ function Dashboard({ admin, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isAddLeadOpen, setIsAddLeadOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -41,12 +43,15 @@ function Dashboard({ admin, onLogout }) {
   }, [refreshKey]);
 
   const totalLeads = leads.length;
+
   const newLeads = leads.filter(
     (lead) => lead.status === "new"
   ).length;
+
   const contactedLeads = leads.filter(
     (lead) => lead.status === "contacted"
   ).length;
+
   const convertedLeads = leads.filter(
     (lead) => lead.status === "converted"
   ).length;
@@ -111,6 +116,7 @@ function Dashboard({ admin, onLogout }) {
             <div className="user-avatar">
               {admin.name?.charAt(0).toUpperCase() || "A"}
             </div>
+
             <div>
               <strong>{admin.name}</strong>
               <span>Administrator</span>
@@ -143,7 +149,9 @@ function Dashboard({ admin, onLogout }) {
             <div>
               <p className="welcome-label">OVERVIEW</p>
               <h1>Welcome back, {admin.name}!</h1>
-              <p>Here's what's happening with your clients today.</p>
+              <p>
+                Here's what's happening with your clients today.
+              </p>
             </div>
 
             <div className="welcome-icon">✦</div>
@@ -152,7 +160,11 @@ function Dashboard({ admin, onLogout }) {
           {error && (
             <div className="dashboard-error">
               <p>{error}</p>
-              <button onClick={() => setRefreshKey((key) => key + 1)}>
+              <button
+                onClick={() =>
+                  setRefreshKey((key) => key + 1)
+                }
+              >
                 Try Again
               </button>
             </div>
@@ -168,9 +180,7 @@ function Dashboard({ admin, onLogout }) {
                   </span>
                 </div>
 
-                <h2>
-                  {loading ? "..." : stat.value}
-                </h2>
+                <h2>{loading ? "..." : stat.value}</h2>
 
                 <p>{stat.description}</p>
               </article>
@@ -184,13 +194,24 @@ function Dashboard({ admin, onLogout }) {
                 <p>Your latest client records.</p>
               </div>
 
-              <button
-                className="view-all-button"
-                onClick={() => setRefreshKey((key) => key + 1)}
-                disabled={loading}
-              >
-                Refresh
-              </button>
+              <div className="lead-header-actions">
+                <button
+                  className="add-lead-button"
+                  onClick={() => setIsAddLeadOpen(true)}
+                >
+                  + Add Lead
+                </button>
+
+                <button
+                  className="view-all-button"
+                  onClick={() =>
+                    setRefreshKey((key) => key + 1)
+                  }
+                  disabled={loading}
+                >
+                  Refresh
+                </button>
+              </div>
             </div>
 
             {error ? (
@@ -225,7 +246,8 @@ function Dashboard({ admin, onLogout }) {
                     {[...leads]
                       .sort(
                         (a, b) =>
-                          new Date(b.created_at) - new Date(a.created_at)
+                          new Date(b.created_at) -
+                          new Date(a.created_at)
                       )
                       .slice(0, 5)
                       .map((lead) => (
@@ -247,14 +269,18 @@ function Dashboard({ admin, onLogout }) {
                           <td>{lead.source || "—"}</td>
 
                           <td>
-                            <span className={`status-badge ${lead.status}`}>
+                            <span
+                              className={`status-badge ${lead.status}`}
+                            >
                               {lead.status}
                             </span>
                           </td>
 
                           <td>
                             {lead.created_at
-                              ? new Date(lead.created_at).toLocaleDateString()
+                              ? new Date(
+                                lead.created_at
+                              ).toLocaleDateString()
                               : "—"}
                           </td>
                         </tr>
@@ -264,10 +290,17 @@ function Dashboard({ admin, onLogout }) {
               </div>
             )}
           </section>
-
-
         </section>
       </main>
+
+      {isAddLeadOpen && (
+        <AddLead
+          onClose={() => setIsAddLeadOpen(false)}
+          onLeadAdded={() =>
+            setRefreshKey((key) => key + 1)
+          }
+        />
+      )}
     </div>
   );
 }

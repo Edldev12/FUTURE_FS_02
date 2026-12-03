@@ -1,0 +1,121 @@
+.lead-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 32, 55, 0.48);
+  overflow-y: auto;
+}
+
+.lead-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+.lead-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.lead-modal-header h2 {
+  color: #172b4d;
+  font-size: 21px;
+}
+
+.lead-modal-header p {
+  margin-top: 7px;
+  color: #929caf;
+  font-size: 13px;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: #f2f4f8;
+  color: #68758b;
+  font-size: 23px;
+}
+
+.lead-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.lead-form-group label {
+  color: #34425b;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.lead-form-group input,
+.lead-form-group select {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #e2e7f0;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #172b4d;
+  font: inherit;
+  font-size: 13px;
+}
+
+.lead-form-group input:focus,
+.lead-form-group select:focus {
+  border-color: #315efb;
+  box-shadow: 0 0 0 3px #315efb15;
+}
+
+.lead-form-error {
+  margin: 10px 0;
+  color: #d94848;
+  font-size: 12px;
+}
+
+.lead-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.cancel-lead-button,
+.save-lead-button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cancel-lead-button {
+  background: #f0f2f6;
+  color: #68758b;
+}
+
+.save-lead-button {
+  background: #315efb;
+  color: #ffffff;
+}
+
+.cancel-lead-button:disabled,
+.save-lead-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
