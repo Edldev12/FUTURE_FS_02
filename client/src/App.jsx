@@ -1,6 +1,6 @@
-
 import { useState } from "react";
 import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
 import "./App.css";
 
 function App() {
@@ -33,17 +33,7 @@ function App() {
     return <Login onLogin={handleLogin} />;
   }
 
-  return (
-    <main className="app-placeholder">
-      <h1>Welcome to Future CRM</h1>
-      <p>You are logged in as {admin.name}.</p>
-      <p>{admin.email}</p>
-
-      <button onClick={handleLogout}>
-        Logout
-      </button>
-    </main>
-  );
+  return <Dashboard admin={admin} onLogout={handleLogout} />;
 }
 
 export default App;
