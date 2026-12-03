@@ -1,6 +1,58 @@
 
 import "./Leads.css";
 
+function exportLeadsToCSV(leads) {
+  if (!leads || leads.length === 0) {
+    alert("There are no leads to export.");
+    return;
+  }
+
+  const headers = [
+    "ID",
+    "Name",
+    "Email",
+    "Phone",
+    "Source",
+    "Status",
+    "Date Added",
+  ];
+
+  const escapeCSV = (value) => {
+    const safeValue = String(value ?? "").replace(/"/g, '""');
+    return `"${safeValue}"`;
+  };
+
+  const rows = leads.map((lead) => [
+    lead.id,
+    lead.name,
+    lead.email,
+    lead.phone,
+    lead.source,
+    lead.status,
+    lead.created_at
+      ? new Date(lead.created_at).toLocaleDateString()
+      : "",
+  ]);
+
+  const csvContent = [
+    headers.map(escapeCSV).join(","),
+    ...rows.map((row) => row.map(escapeCSV).join(",")),
+  ].join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csvContent], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "future-crm-leads.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
 function Leads({
   leads,
   loading,
@@ -35,6 +87,7 @@ function Leads({
         </div>
 
         <div className="leads-page-actions">
+
           <button
             className="view-all-button"
             onClick={onRefresh}
@@ -42,7 +95,13 @@ function Leads({
           >
             Refresh
           </button>
-
+          <button
+            className="view-all-button"
+            onClick={() => exportLeadsToCSV(leads)}
+            disabled={loading || leads.length === 0}
+          >
+            ↓ Export CSV
+          </button>
           <button className="add-lead-button" onClick={onAddLead}>
             + Add Lead
           </button>
