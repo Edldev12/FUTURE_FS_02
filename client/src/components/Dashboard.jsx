@@ -181,7 +181,7 @@ function Dashboard({ admin, onLogout }) {
             <div className="section-heading">
               <div>
                 <h2>Recent Leads</h2>
-                <p>Your latest client records will appear here.</p>
+                <p>Your latest client records.</p>
               </div>
 
               <button
@@ -193,26 +193,79 @@ function Dashboard({ admin, onLogout }) {
               </button>
             </div>
 
-            <div className="empty-leads">
-              <div className="empty-icon">♙</div>
-              <h3>
-                {loading
-                  ? "Loading your leads..."
-                  : error
-                    ? "Unable to load leads"
-                    : leads.length === 0
-                      ? "No leads found"
-                      : `${totalLeads} leads loaded successfully`}
-              </h3>
-              <p>
-                {loading
-                  ? "Please wait while we fetch your data."
-                  : error
-                    ? "Check your backend connection and try again."
-                    : "Your lead records are available from the backend."}
-              </p>
-            </div>
+            {error ? (
+              <div className="empty-leads">
+                <h3>Unable to load leads</h3>
+                <p>Check your connection and try again.</p>
+              </div>
+            ) : loading ? (
+              <div className="empty-leads">
+                <h3>Loading leads...</h3>
+              </div>
+            ) : leads.length === 0 ? (
+              <div className="empty-leads">
+                <div className="empty-icon">♙</div>
+                <h3>No leads found</h3>
+                <p>Add your first lead to get started.</p>
+              </div>
+            ) : (
+              <div className="leads-table-wrapper">
+                <table className="leads-table">
+                  <thead>
+                    <tr>
+                      <th>Lead</th>
+                      <th>Phone</th>
+                      <th>Source</th>
+                      <th>Status</th>
+                      <th>Date Added</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {[...leads]
+                      .sort(
+                        (a, b) =>
+                          new Date(b.created_at) - new Date(a.created_at)
+                      )
+                      .slice(0, 5)
+                      .map((lead) => (
+                        <tr key={lead.id}>
+                          <td>
+                            <div className="lead-person">
+                              <div className="lead-avatar">
+                                {lead.name?.charAt(0).toUpperCase()}
+                              </div>
+
+                              <div>
+                                <strong>{lead.name}</strong>
+                                <span>{lead.email}</span>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td>{lead.phone || "—"}</td>
+                          <td>{lead.source || "—"}</td>
+
+                          <td>
+                            <span className={`status-badge ${lead.status}`}>
+                              {lead.status}
+                            </span>
+                          </td>
+
+                          <td>
+                            {lead.created_at
+                              ? new Date(lead.created_at).toLocaleDateString()
+                              : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
+
+
         </section>
       </main>
     </div>
