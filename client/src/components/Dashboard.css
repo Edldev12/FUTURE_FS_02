@@ -667,6 +667,89 @@
   background: #10b981;
 }
 
+/* Lead Growth Chart */
+.growth-section {
+  background: #ffffff;
+  padding: 24px;
+  margin-bottom: 30px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.growth-section h2 {
+  font-size: 20px;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.growth-description {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.growth-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  height: 220px;
+  align-items: end;
+}
+
+.growth-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 8px;
+}
+
+.growth-count {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.growth-bar-container {
+  width: 100%;
+  height: 150px;
+  background: #f1f5f9;
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.growth-bar {
+  width: 100%;
+  min-height: 3px;
+  background: #3b82f6;
+  border-radius: 8px 8px 0 0;
+  transition: height 0.3s ease;
+}
+
+.growth-month {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 480px) {
+  .growth-section {
+    padding: 16px;
+  }
+
+  .growth-chart {
+    gap: 8px;
+  }
+
+  .growth-month,
+  .growth-count {
+    font-size: 11px;
+  }
+}
+
 @media (max-width: 768px) {
   .analytics-grid {
     grid-template-columns: 1fr;

@@ -4,6 +4,7 @@ import { apiRequest } from "../services/api";
 import AddLead from "./AddLead";
 import EditLead from "./EditLead";
 import LeadDetails from "./LeadDetails";
+import Analytics from "./Analytics";
 import "./Dashboard.css";
 
 function Dashboard({ admin, onLogout }) {
@@ -20,7 +21,7 @@ function Dashboard({ admin, onLogout }) {
   const [sortBy, setSortBy] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
   const [leadsPerPage, setLeadsPerPage] = useState(5);
-
+  const [activePage, setActivePage] = useState("overview");
 
   useEffect(() => {
     let isMounted = true;
@@ -146,20 +147,10 @@ function Dashboard({ admin, onLogout }) {
   const convertedLeads = leads.filter(
     (lead) => lead.status === "converted"
   ).length;
-  const conversionRate =
-    totalLeads > 0
-      ? ((convertedLeads / totalLeads) * 100).toFixed(1)
-      : 0;
 
-  const newLeadPercentage =
-    totalLeads > 0
-      ? ((newLeads / totalLeads) * 100).toFixed(1)
-      : 0;
 
-  const contactedLeadPercentage =
-    totalLeads > 0
-      ? ((contactedLeads / totalLeads) * 100).toFixed(1)
-      : 0;
+
+
   const stats = [
     {
       title: "Total Leads",
@@ -202,14 +193,24 @@ function Dashboard({ admin, onLogout }) {
         <nav className="sidebar-nav">
           <p className="nav-heading">WORKSPACE</p>
 
-          <a href="#overview" className="nav-link active">
+          <button
+            type="button"
+            className={`nav-link ${activePage === "overview" ? "active" : ""}`}
+            onClick={() => setActivePage("overview")}
+          >
             <span>▦</span> Overview
-          </a>
+          </button>
 
           <a href="#leads" className="nav-link">
             <span>♙</span> Leads
           </a>
-
+          <button
+            type="button"
+            className={`nav-link ${activePage === "analytics" ? "active" : ""}`}
+            onClick={() => setActivePage("analytics")}
+          >
+            <span>▥</span> Analytics
+          </button>
           <a href="#settings" className="nav-link">
             <span>⚙</span> Settings
           </a>
@@ -249,303 +250,257 @@ function Dashboard({ admin, onLogout }) {
         </header>
 
         <section className="dashboard-content" id="overview">
-          <div className="welcome-section">
-            <div>
-              <p className="welcome-label">OVERVIEW</p>
-              <h1>Welcome back, {admin.name}!</h1>
-              <p>
-                Here's what's happening with your clients today.
-              </p>
-            </div>
+          {activePage === "analytics" ? (
+            <Analytics leads={leads} loading={loading} />
+          ) : (
+            <>
+              <div className="welcome-section">
+                <div>
+                  <p className="welcome-label">OVERVIEW</p>
+                  <h1>Welcome back, {admin.name}!</h1>
+                  <p>
+                    Here's what's happening with your clients today.
+                  </p>
+                </div>
 
-            <div className="welcome-icon">✦</div>
-          </div>
+                <div className="welcome-icon">✦</div>
+              </div>
 
-          {error && (
-            <div className="dashboard-error">
-              <p>{error}</p>
-              <button
-                onClick={() =>
-                  setRefreshKey((key) => key + 1)
-                }
-              >
-                Try Again
-              </button>
-            </div>
+              {error && (
+                <div className="dashboard-error">
+                  <p>{error}</p>
+                  <button
+                    onClick={() =>
+                      setRefreshKey((key) => key + 1)
+                    }
+                  >
+                    Try Again
+                  </button>
+                </div>
+              )}
+
+              <section className="stats-grid">
+                {stats.map((stat) => (
+                  <article className="stat-card" key={stat.title}>
+                    <div className="stat-card-top">
+                      <span>{stat.title}</span>
+                      <span className={`stat-icon ${stat.color}`}>
+                        {stat.icon}
+                      </span>
+                    </div>
+
+                    <h2>{loading ? "..." : stat.value}</h2>
+
+                    <p>{stat.description}</p>
+                  </article>
+                ))}
+              </section>
+
+
+              <section className="recent-leads" id="leads">
+                <div className="section-heading">
+                  <div>
+                    <h2>Recent Leads</h2>
+                    <p>Your latest client records.</p>
+                  </div>
+
+                  <div className="lead-header-actions">
+                    <button
+                      className="add-lead-button"
+                      onClick={() => setIsAddLeadOpen(true)}
+                    >
+                      + Add Lead
+                    </button>
+
+                    <button
+                      className="view-all-button"
+                      onClick={() =>
+                        setRefreshKey((key) => key + 1)
+                      }
+                      disabled={loading}
+                    >
+                      Refresh
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lead-filters">
+                  <input
+                    type="text"
+                    placeholder="Search by name or email..."
+                    value={searchTerm}
+                    onChange={(event) => {
+                      setSearchTerm(event.target.value);
+                      setCurrentPage(1);
+                    }}
+                  />
+
+                  <select
+                    value={statusFilter}
+                    onChange={(event) => {
+                      setStatusFilter(event.target.value);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="converted">Converted</option>
+                  </select>
+                  <select
+                    value={sortBy}
+                    onChange={(event) => {
+                      setSortBy(event.target.value);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="name-asc">Name (A–Z)</option>
+                    <option value="name-desc">Name (Z–A)</option>
+                  </select>
+                </div>
+
+                {error ? (
+                  <div className="empty-leads">
+                    <h3>Unable to load leads</h3>
+                    <p>Check your connection and try again.</p>
+                  </div>
+                ) : loading ? (
+                  <div className="empty-leads">
+                    <h3>Loading leads...</h3>
+                  </div>
+                ) : leads.length === 0 ? (
+                  <div className="empty-leads">
+                    <div className="empty-icon">♙</div>
+                    <h3>No leads found</h3>
+                    <p>Add your first lead to get started.</p>
+                  </div>
+                ) : (
+
+                  <div className="leads-table-wrapper">
+                    <table className="leads-table">
+                      <thead>
+                        <tr>
+                          <th>Lead</th>
+                          <th>Phone</th>
+                          <th>Source</th>
+                          <th>Status</th>
+                          <th>Date Added</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {paginatedLeads.map((lead) => (
+
+                          <tr key={lead.id}>
+                            <td>
+                              <div className="lead-person">
+                                <div className="lead-avatar">
+                                  {lead.name?.charAt(0).toUpperCase()}
+                                </div>
+
+                                <div>
+                                  <strong>{lead.name}</strong>
+                                  <span>{lead.email}</span>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td>{lead.phone || "—"}</td>
+                            <td>{lead.source || "—"}</td>
+
+                            <td>
+                              <select
+                                className={`status-select ${lead.status}`}
+                                value={lead.status}
+                                onChange={(event) =>
+                                  handleStatusChange(lead, event.target.value)
+                                }
+                              >
+                                <option value="new">New</option>
+                                <option value="contacted">Contacted</option>
+                                <option value="converted">Converted</option>
+                              </select>
+                            </td>
+
+                            <td>
+                              {lead.created_at
+                                ? new Date(lead.created_at).toLocaleDateString()
+                                : "—"}
+                            </td>
+
+                            <td>
+                              <div className="lead-action-buttons">
+                                <button
+                                  className="edit-lead-button"
+                                  onClick={() => setSelectedLead(lead)}
+                                >
+                                  Edit
+                                </button>
+
+                                <button
+                                  className="delete-lead-button"
+                                  onClick={() => handleDeleteLead(lead)}
+                                  disabled={deletingLeadId === lead.id}
+                                >
+                                  {deletingLeadId === lead.id ? "Deleting..." : "Delete"}
+                                </button>
+                                <button
+                                  className="view-lead-button"
+                                  onClick={() => setDetailsLead(lead)}
+                                >
+                                  View
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                )}
+                <div className="pagination">
+                  <div className="pagination-size">
+                    <label>Rows per page:</label>
+                    <select
+                      value={leadsPerPage}
+                      onChange={(event) => {
+                        setLeadsPerPage(Number(event.target.value));
+                        setCurrentPage(1);
+                      }}
+                    >
+                      <option value={5}>5</option>
+                      <option value={10}>10</option>
+                      <option value={20}>20</option>
+                    </select>
+                  </div>
+
+                  <div className="pagination-controls">
+                    <span>
+                      Page {safeCurrentPage} of {totalPages || 1}
+                    </span>
+
+                    <button
+                      onClick={() => setCurrentPage((page) => page - 1)}
+                      disabled={safeCurrentPage === 1}
+                    >
+                      Previous
+                    </button>
+
+                    <button
+                      onClick={() => setCurrentPage((page) => page + 1)}
+                      disabled={safeCurrentPage >= totalPages}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </>
           )}
-
-          <section className="stats-grid">
-            {stats.map((stat) => (
-              <article className="stat-card" key={stat.title}>
-                <div className="stat-card-top">
-                  <span>{stat.title}</span>
-                  <span className={`stat-icon ${stat.color}`}>
-                    {stat.icon}
-                  </span>
-                </div>
-
-                <h2>{loading ? "..." : stat.value}</h2>
-
-                <p>{stat.description}</p>
-              </article>
-            ))}
-          </section>
-          <section className="analytics-section">
-            <h2>Dashboard Analytics</h2>
-
-            <div className="analytics-grid">
-              <div className="analytics-card conversion-card">
-                <h3>Lead Conversion Rate</h3>
-                <p className="analytics-number">{conversionRate}%</p>
-                <span>Percentage of leads converted</span>
-              </div>
-
-              <div className="analytics-card">
-                <h3>Lead Status Distribution</h3>
-
-                <div className="analytics-item">
-                  <div className="analytics-label">
-                    <span>New</span>
-                    <span>{newLeadPercentage}%</span>
-                  </div>
-                  <div className="analytics-bar">
-                    <div
-                      className="analytics-fill new-fill"
-                      style={{ width: `${newLeadPercentage}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="analytics-item">
-                  <div className="analytics-label">
-                    <span>Contacted</span>
-                    <span>{contactedLeadPercentage}%</span>
-                  </div>
-                  <div className="analytics-bar">
-                    <div
-                      className="analytics-fill contacted-fill"
-                      style={{ width: `${contactedLeadPercentage}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="analytics-item">
-                  <div className="analytics-label">
-                    <span>Converted</span>
-                    <span>{conversionRate}%</span>
-                  </div>
-                  <div className="analytics-bar">
-                    <div
-                      className="analytics-fill converted-fill"
-                      style={{ width: `${conversionRate}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-          <section className="recent-leads" id="leads">
-            <div className="section-heading">
-              <div>
-                <h2>Recent Leads</h2>
-                <p>Your latest client records.</p>
-              </div>
-
-              <div className="lead-header-actions">
-                <button
-                  className="add-lead-button"
-                  onClick={() => setIsAddLeadOpen(true)}
-                >
-                  + Add Lead
-                </button>
-
-                <button
-                  className="view-all-button"
-                  onClick={() =>
-                    setRefreshKey((key) => key + 1)
-                  }
-                  disabled={loading}
-                >
-                  Refresh
-                </button>
-              </div>
-            </div>
-
-            <div className="lead-filters">
-              <input
-                type="text"
-                placeholder="Search by name or email..."
-                value={searchTerm}
-                onChange={(event) => {
-                  setSearchTerm(event.target.value);
-                  setCurrentPage(1);
-                }}
-              />
-
-              <select
-                value={statusFilter}
-                onChange={(event) => {
-                  setStatusFilter(event.target.value);
-                  setCurrentPage(1);
-                }}
-              >
-                <option value="all">All Statuses</option>
-                <option value="new">New</option>
-                <option value="contacted">Contacted</option>
-                <option value="converted">Converted</option>
-              </select>
-              <select
-                value={sortBy}
-                onChange={(event) => {
-                  setSortBy(event.target.value);
-                  setCurrentPage(1);
-                }}
-              >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-                <option value="name-asc">Name (A–Z)</option>
-                <option value="name-desc">Name (Z–A)</option>
-              </select>
-            </div>
-
-            {error ? (
-              <div className="empty-leads">
-                <h3>Unable to load leads</h3>
-                <p>Check your connection and try again.</p>
-              </div>
-            ) : loading ? (
-              <div className="empty-leads">
-                <h3>Loading leads...</h3>
-              </div>
-            ) : leads.length === 0 ? (
-              <div className="empty-leads">
-                <div className="empty-icon">♙</div>
-                <h3>No leads found</h3>
-                <p>Add your first lead to get started.</p>
-              </div>
-            ) : (
-
-              <div className="leads-table-wrapper">
-                <table className="leads-table">
-                  <thead>
-                    <tr>
-                      <th>Lead</th>
-                      <th>Phone</th>
-                      <th>Source</th>
-                      <th>Status</th>
-                      <th>Date Added</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {paginatedLeads.map((lead) => (
-
-                      <tr key={lead.id}>
-                        <td>
-                          <div className="lead-person">
-                            <div className="lead-avatar">
-                              {lead.name?.charAt(0).toUpperCase()}
-                            </div>
-
-                            <div>
-                              <strong>{lead.name}</strong>
-                              <span>{lead.email}</span>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td>{lead.phone || "—"}</td>
-                        <td>{lead.source || "—"}</td>
-
-                        <td>
-                          <select
-                            className={`status-select ${lead.status}`}
-                            value={lead.status}
-                            onChange={(event) =>
-                              handleStatusChange(lead, event.target.value)
-                            }
-                          >
-                            <option value="new">New</option>
-                            <option value="contacted">Contacted</option>
-                            <option value="converted">Converted</option>
-                          </select>
-                        </td>
-
-                        <td>
-                          {lead.created_at
-                            ? new Date(lead.created_at).toLocaleDateString()
-                            : "—"}
-                        </td>
-
-                        <td>
-                          <div className="lead-action-buttons">
-                            <button
-                              className="edit-lead-button"
-                              onClick={() => setSelectedLead(lead)}
-                            >
-                              Edit
-                            </button>
-
-                            <button
-                              className="delete-lead-button"
-                              onClick={() => handleDeleteLead(lead)}
-                              disabled={deletingLeadId === lead.id}
-                            >
-                              {deletingLeadId === lead.id ? "Deleting..." : "Delete"}
-                            </button>
-                            <button
-                              className="view-lead-button"
-                              onClick={() => setDetailsLead(lead)}
-                            >
-                              View
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-            )}
-            <div className="pagination">
-              <div className="pagination-size">
-                <label>Rows per page:</label>
-                <select
-                  value={leadsPerPage}
-                  onChange={(event) => {
-                    setLeadsPerPage(Number(event.target.value));
-                    setCurrentPage(1);
-                  }}
-                >
-                  <option value={5}>5</option>
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                </select>
-              </div>
-
-              <div className="pagination-controls">
-                <span>
-                  Page {safeCurrentPage} of {totalPages || 1}
-                </span>
-
-                <button
-                  onClick={() => setCurrentPage((page) => page - 1)}
-                  disabled={safeCurrentPage === 1}
-                >
-                  Previous
-                </button>
-
-                <button
-                  onClick={() => setCurrentPage((page) => page + 1)}
-                  disabled={safeCurrentPage >= totalPages}
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          </section>
         </section>
       </main>
 
