@@ -1,4 +1,6 @@
 
+import { useState } from "react";
+import ImportLeads from "./ImportLeads";
 import "./Leads.css";
 
 function exportLeadsToCSV(leads) {
@@ -77,6 +79,7 @@ function Leads({
   onStatusChange,
   deletingLeadId,
 }) {
+  const [showImportModal, setShowImportModal] = useState(false);
   return (
     <div className="leads-page">
       <div className="leads-page-header">
@@ -101,6 +104,13 @@ function Leads({
             disabled={loading || leads.length === 0}
           >
             ↓ Export CSV
+          </button>
+          <button
+            className="view-all-button"
+            onClick={() => setShowImportModal(true)}
+            disabled={loading}
+          >
+            ↑ Import CSV
           </button>
           <button className="add-lead-button" onClick={onAddLead}>
             + Add Lead
@@ -320,6 +330,12 @@ function Leads({
           </div>
         </div>
       </section>
+      {showImportModal && (
+        <ImportLeads
+          onClose={() => setShowImportModal(false)}
+          onImportComplete={onRefresh}
+        />
+      )}
     </div>
   );
 }
