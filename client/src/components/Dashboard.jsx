@@ -72,6 +72,23 @@ function Dashboard({ admin, onLogout }) {
   };
   const totalLeads = leads.length;
 
+  const handleStatusChange = async (lead, newStatus) => {
+    if (lead.status === newStatus) return;
+
+    setError("");
+
+    try {
+      await apiRequest(`/leads/${lead.id}`, {
+        method: "PUT",
+        body: { status: newStatus },
+      });
+
+      setRefreshKey((key) => key + 1);
+    } catch (err) {
+      setError(err.message || "Unable to update lead status.");
+    }
+  };
+
   const filteredLeads = leads.filter((lead) => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -332,9 +349,17 @@ function Dashboard({ admin, onLogout }) {
                           <td>{lead.source || "—"}</td>
 
                           <td>
-                            <span className={`status-badge ${lead.status}`}>
-                              {lead.status}
-                            </span>
+                            <select
+                              className={`status-select ${lead.status}`}
+                              value={lead.status}
+                              onChange={(event) =>
+                                handleStatusChange(lead, event.target.value)
+                              }
+                            >
+                              <option value="new">New</option>
+                              <option value="contacted">Contacted</option>
+                              <option value="converted">Converted</option>
+                            </select>
                           </td>
 
                           <td>
