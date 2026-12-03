@@ -8,7 +8,7 @@ import Analytics from "./Analytics";
 import Settings from "./Settings";
 import "./Dashboard.css";
 
-function Dashboard({ admin, onLogout }) {
+function Dashboard({ admin, onLogout, theme, onThemeChange }) {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -184,7 +184,7 @@ function Dashboard({ admin, onLogout }) {
   ];
 
   return (
-    <div className="dashboard">
+    <div className={`dashboard ${theme === "dark" ? "dark-theme" : ""}`}>
       <aside className="sidebar">
         <div className="sidebar-brand">
           <div className="brand-icon">F</div>
@@ -258,7 +258,12 @@ function Dashboard({ admin, onLogout }) {
           {activePage === "analytics" ? (
             <Analytics leads={leads} loading={loading} />
           ) : activePage === "settings" ? (
-            <Settings admin={admin} onLogout={onLogout} />
+            <Settings
+              admin={admin}
+              onLogout={onLogout}
+              theme={theme}
+              onThemeChange={onThemeChange}
+            />
           ) : (
             <>
               <div className="welcome-section">

@@ -161,6 +161,43 @@
   font-weight: 500;
 }
 
+/* =========================
+   DARK THEME
+========================= */
+
+.dashboard.dark-theme .analytics-page-header h1,
+.dashboard.dark-theme .analytics-section h2,
+.dashboard.dark-theme .growth-section h2 {
+  color: #f1f5f9;
+}
+
+
+.dashboard.dark-theme .analytics-page-header p,
+.dashboard.dark-theme .analytics-card h3,
+.dashboard.dark-theme .analytics-card span,
+.dashboard.dark-theme .growth-description,
+.dashboard.dark-theme .growth-month {
+  color: #aab6c8;
+}
+
+.dashboard.dark-theme .analytics-card,
+.dashboard.dark-theme .growth-section {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.dashboard.dark-theme .growth-count {
+  color: #e5e7eb;
+}
+
+.dashboard.dark-theme .analytics-bar {
+  background: #374151;
+}
+
+.dashboard.dark-theme .growth-bar-container {
+  background: #374151;
+}
+
 @media (max-width: 768px) {
   .analytics-grid {
     grid-template-columns: 1fr;

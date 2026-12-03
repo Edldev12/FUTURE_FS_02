@@ -74,7 +74,8 @@
   font-weight: 600;
 }
 
-.settings-field input {
+.settings-field input,
+.settings-field select {
   width: 100%;
   box-sizing: border-box;
   padding: 12px 14px;
@@ -122,4 +123,37 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+/* Dark theme */
+.dashboard.dark-theme .settings-header h1,
+.dashboard.dark-theme .settings-card h2 {
+  color: #f1f5f9;
+}
+
+.dashboard.dark-theme .settings-header p,
+.dashboard.dark-theme .settings-card p {
+  color: #aab6c8;
+}
+
+.dashboard.dark-theme .settings-card {
+  background: #1f2937;
+  border-color: #374151;
+  box-shadow: none;
+}
+
+.dashboard.dark-theme .settings-field label {
+  color: #d1d5db;
+}
+
+.dashboard.dark-theme .settings-field input,
+.dashboard.dark-theme .settings-field select {
+  background: #111827;
+  border-color: #374151;
+  color: #f1f5f9;
+}
+
+.dashboard.dark-theme .settings-avatar {
+  background: #263b65;
+  color: #93b4ff;
 }

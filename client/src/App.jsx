@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
 import "./App.css";
@@ -19,6 +19,14 @@ function App() {
     }
   });
 
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("crm_theme") || "light";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("crm_theme", theme);
+  }, [theme]);
+
   const handleLogin = (loggedInAdmin) => {
     setAdmin(loggedInAdmin);
   };
@@ -33,7 +41,14 @@ function App() {
     return <Login onLogin={handleLogin} />;
   }
 
-  return <Dashboard admin={admin} onLogout={handleLogout} />;
+  return (
+    <Dashboard
+      admin={admin}
+      onLogout={handleLogout}
+      theme={theme}
+      onThemeChange={setTheme}
+    />
+  );
 }
 
 export default App;

@@ -1,6 +1,6 @@
 import "./Settings.css";
 
-function Settings({ admin, onLogout }) {
+function Settings({ admin, onLogout, theme, onThemeChange }) {
   return (
     <section className="settings-page">
       <div className="settings-header">
@@ -36,7 +36,24 @@ function Settings({ admin, onLogout }) {
           </div>
         </div>
       </section>
+      <section className="settings-card appearance-settings">
+        <div>
+          <h2>Appearance</h2>
+          <p>Choose how Future CRM looks on your device.</p>
+        </div>
 
+        <div className="settings-field theme-field">
+          <label htmlFor="theme-select">Theme</label>
+          <select
+            id="theme-select"
+            value={theme}
+            onChange={(event) => onThemeChange(event.target.value)}
+          >
+            <option value="light">Light mode</option>
+            <option value="dark">Dark mode</option>
+          </select>
+        </div>
+      </section>
       <section className="settings-card account-settings">
         <div>
           <h2>Account</h2>

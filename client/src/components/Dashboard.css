@@ -735,6 +735,161 @@
   font-weight: 500;
 }
 
+/* =========================
+   DARK THEME
+========================= */
+
+.dashboard.dark-theme {
+  background: #111827;
+  color: #e5e7eb;
+}
+
+.dashboard.dark-theme .sidebar,
+.dashboard.dark-theme .dashboard-header {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+/* Dark theme navigation */
+.dashboard.dark-theme .sidebar-nav .nav-link {
+  color: #aab6c8;
+  background: transparent;
+}
+
+.dashboard.dark-theme .sidebar-nav .nav-link:hover {
+  background: #374151;
+  color: #ffffff;
+}
+
+.dashboard.dark-theme .sidebar-nav .nav-link.active {
+  background: #263b65;
+  color: #93b4ff;
+  font-weight: 700;
+  border-left: 3px solid #315efb;
+}
+
+.dashboard.dark-theme .sidebar-brand,
+.dashboard.dark-theme .sidebar-user,
+.dashboard.dark-theme .dashboard-header h1 {
+  color: #f1f5f9;
+}
+
+.dashboard.dark-theme .nav-heading {
+  color: #9ca3af;
+}
+
+.dashboard.dark-theme .nav-link {
+  color: #cbd5e1;
+}
+
+.dashboard.dark-theme .nav-link:hover {
+  background: #374151;
+}
+
+.dashboard.dark-theme .nav-link.active {
+  background: #263b65;
+  color: #93b4ff;
+}
+
+.dashboard.dark-theme .dashboard-content {
+  color: #e5e7eb;
+}
+
+.dashboard.dark-theme .stat-card,
+.dashboard.dark-theme .recent-leads {
+  background: #1f2937;
+  border-color: #374151;
+  color: #f1f5f9;
+}
+
+.dashboard.dark-theme .stat-card h3,
+.dashboard.dark-theme .recent-leads h2 {
+  color: #f1f5f9;
+}
+
+.dashboard.dark-theme .stat-card p,
+.dashboard.dark-theme .recent-leads p {
+  color: #9ca3af;
+}
+
+.dashboard.dark-theme input,
+.dashboard.dark-theme select {
+  background: #111827;
+  border-color: #374151;
+  color: #f1f5f9;
+}
+
+.dashboard.dark-theme table th {
+  background: #263449;
+  color: #cbd5e1;
+}
+
+.dashboard.dark-theme table td {
+  border-color: #374151;
+  color: #e5e7eb;
+}
+
+.dashboard.dark-theme .empty-state {
+  color: #9ca3af;
+}
+
+/* Dark theme buttons */
+
+.dashboard.dark-theme .view-all-button,
+.dashboard.dark-theme .pagination button {
+  background: #263449;
+  border-color: #374151;
+  color: #cbd5e1;
+}
+
+.dashboard.dark-theme .view-all-button:hover,
+.dashboard.dark-theme .pagination button:not(:disabled):hover {
+  background: #374151;
+  color: #ffffff;
+}
+
+.dashboard.dark-theme .add-lead-button {
+  background: #315efb;
+  color: #ffffff;
+}
+
+.dashboard.dark-theme .add-lead-button:hover {
+  background: #244bd4;
+}
+
+.dashboard.dark-theme .edit-lead-button,
+.dashboard.dark-theme .view-lead-button {
+  background: #263b65;
+  border-color: #38558a;
+  color: #93b4ff;
+}
+
+.dashboard.dark-theme .edit-lead-button:hover,
+.dashboard.dark-theme .view-lead-button:hover {
+  background: #304b7b;
+}
+
+.dashboard.dark-theme .delete-lead-button {
+  background: #452626;
+  border-color: #713737;
+  color: #fca5a5;
+}
+
+.dashboard.dark-theme .delete-lead-button:hover {
+  background: #5b3030;
+}
+
+.dashboard.dark-theme .logout-button,
+.dashboard.dark-theme .settings-logout {
+  background: #452626;
+  color: #fca5a5;
+}
+
+.dashboard.dark-theme .logout-button:hover,
+.dashboard.dark-theme .settings-logout:hover {
+  background: #5b3030;
+}
+
 @media (max-width: 480px) {
   .growth-section {
     padding: 16px;
