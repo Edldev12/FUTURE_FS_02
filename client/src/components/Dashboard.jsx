@@ -146,7 +146,20 @@ function Dashboard({ admin, onLogout }) {
   const convertedLeads = leads.filter(
     (lead) => lead.status === "converted"
   ).length;
+  const conversionRate =
+    totalLeads > 0
+      ? ((convertedLeads / totalLeads) * 100).toFixed(1)
+      : 0;
 
+  const newLeadPercentage =
+    totalLeads > 0
+      ? ((newLeads / totalLeads) * 100).toFixed(1)
+      : 0;
+
+  const contactedLeadPercentage =
+    totalLeads > 0
+      ? ((contactedLeads / totalLeads) * 100).toFixed(1)
+      : 0;
   const stats = [
     {
       title: "Total Leads",
@@ -277,7 +290,60 @@ function Dashboard({ admin, onLogout }) {
               </article>
             ))}
           </section>
+          <section className="analytics-section">
+            <h2>Dashboard Analytics</h2>
 
+            <div className="analytics-grid">
+              <div className="analytics-card conversion-card">
+                <h3>Lead Conversion Rate</h3>
+                <p className="analytics-number">{conversionRate}%</p>
+                <span>Percentage of leads converted</span>
+              </div>
+
+              <div className="analytics-card">
+                <h3>Lead Status Distribution</h3>
+
+                <div className="analytics-item">
+                  <div className="analytics-label">
+                    <span>New</span>
+                    <span>{newLeadPercentage}%</span>
+                  </div>
+                  <div className="analytics-bar">
+                    <div
+                      className="analytics-fill new-fill"
+                      style={{ width: `${newLeadPercentage}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="analytics-item">
+                  <div className="analytics-label">
+                    <span>Contacted</span>
+                    <span>{contactedLeadPercentage}%</span>
+                  </div>
+                  <div className="analytics-bar">
+                    <div
+                      className="analytics-fill contacted-fill"
+                      style={{ width: `${contactedLeadPercentage}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="analytics-item">
+                  <div className="analytics-label">
+                    <span>Converted</span>
+                    <span>{conversionRate}%</span>
+                  </div>
+                  <div className="analytics-bar">
+                    <div
+                      className="analytics-fill converted-fill"
+                      style={{ width: `${conversionRate}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
           <section className="recent-leads" id="leads">
             <div className="section-heading">
               <div>
