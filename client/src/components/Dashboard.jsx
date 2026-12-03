@@ -544,29 +544,75 @@ function Dashboard({ admin, onLogout, theme, onThemeChange }) {
             </>
           )}
         </section>
+
       </main>
 
-      {isAddLeadOpen && (
-        <AddLead
-          onClose={() => setIsAddLeadOpen(false)}
-          onLeadAdded={() =>
-            setRefreshKey((key) => key + 1)
-          }
-        />
-      )}
-      {selectedLead && (
-        <EditLead
-          lead={selectedLead}
-          onClose={() => setSelectedLead(null)}
-          onLeadUpdated={() => setRefreshKey((key) => key + 1)}
-        />
-      )}
-      {detailsLead && (
-        <LeadDetails
-          lead={detailsLead}
-          onClose={() => setDetailsLead(null)}
-        />
-      )}
+
+      <nav className="mobile-bottom-nav">
+        <button
+          type="button"
+          className={activePage === "overview" ? "active" : ""}
+          onClick={() => setActivePage("overview")}
+        >
+          <span>▦</span>
+          <small>Overview</small>
+        </button>
+
+        <button
+          type="button"
+          className={activePage === "leads" ? "active" : ""}
+          onClick={() => setActivePage("leads")}
+        >
+          <span>♙</span>
+          <small>Leads</small>
+        </button>
+
+        <button
+          type="button"
+          className={activePage === "analytics" ? "active" : ""}
+          onClick={() => setActivePage("analytics")}
+        >
+          <span>▥</span>
+          <small>Analytics</small>
+        </button>
+
+        <button
+          type="button"
+          className={activePage === "settings" ? "active" : ""}
+          onClick={() => setActivePage("settings")}
+        >
+          <span>⚙</span>
+          <small>Settings</small>
+        </button>
+      </nav>
+
+      {
+        isAddLeadOpen && (
+          <AddLead
+            onClose={() => setIsAddLeadOpen(false)}
+            onLeadAdded={() =>
+              setRefreshKey((key) => key + 1)
+            }
+          />
+        )
+      }
+      {
+        selectedLead && (
+          <EditLead
+            lead={selectedLead}
+            onClose={() => setSelectedLead(null)}
+            onLeadUpdated={() => setRefreshKey((key) => key + 1)}
+          />
+        )
+      }
+      {
+        detailsLead && (
+          <LeadDetails
+            lead={detailsLead}
+            onClose={() => setDetailsLead(null)}
+          />
+        )
+      }
     </div>
   );
 }

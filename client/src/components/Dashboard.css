@@ -890,6 +890,135 @@
   background: #5b3030;
 }
 
+/* Mobile Bottom Navigation */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 70px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.06);
+  }
+
+  .mobile-bottom-nav button {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+  }
+
+  .mobile-bottom-nav button span {
+    font-size: 21px;
+    line-height: 1;
+  }
+
+  .mobile-bottom-nav button small {
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .mobile-bottom-nav button.active {
+    color: #2563eb;
+  }
+
+  .dashboard-main {
+    padding-bottom: 85px;
+  }
+
+  .dashboard.dark-theme .mobile-bottom-nav {
+    background: #111827;
+    border-top-color: #273449;
+  }
+
+  .dashboard.dark-theme .mobile-bottom-nav button {
+    color: #9ca3af;
+  }
+
+  .dashboard.dark-theme .mobile-bottom-nav button.active {
+    color: #60a5fa;
+  }
+}
+
+@media (max-width: 650px) {
+
+  /* Hide desktop sidebar completely */
+  .sidebar {
+    display: none;
+  }
+
+  /* Header */
+  .dashboard-header {
+    height: 75px;
+    padding: 0 17px;
+  }
+
+  .header-admin span {
+    display: none;
+  }
+
+  /* Main content */
+  .dashboard-content {
+    padding: 22px 15px;
+  }
+
+  .welcome-section {
+    min-height: 145px;
+    padding: 20px;
+  }
+
+  .welcome-section h1 {
+    font-size: 20px;
+  }
+
+  .welcome-icon {
+    display: none;
+  }
+
+  /* Statistics */
+  .stats-grid {
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .recent-leads {
+    padding: 18px;
+  }
+
+  /* Bottom navigation */
+  .mobile-bottom-nav {
+    height: 70px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+
+  /* Keep page content above the fixed navigation */
+  .dashboard-main {
+    width: 100%;
+    padding-bottom: calc(85px + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 480px) {
   .growth-section {
     padding: 16px;
