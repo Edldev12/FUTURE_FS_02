@@ -4,6 +4,7 @@ import { apiRequest } from "../services/api";
 import AddLead from "./AddLead";
 import EditLead from "./EditLead";
 import LeadDetails from "./LeadDetails";
+import Leads from "./Leads";
 import Analytics from "./Analytics";
 import Settings from "./Settings";
 import "./Dashboard.css";
@@ -202,9 +203,13 @@ function Dashboard({ admin, onLogout, theme, onThemeChange }) {
             <span>▦</span> Overview
           </button>
 
-          <a href="#leads" className="nav-link">
+          <button
+            type="button"
+            className={`nav-link ${activePage === "leads" ? "active" : ""}`}
+            onClick={() => setActivePage("leads")}
+          >
             <span>♙</span> Leads
-          </a>
+          </button>
           <button
             type="button"
             className={`nav-link ${activePage === "analytics" ? "active" : ""}`}
@@ -255,7 +260,32 @@ function Dashboard({ admin, onLogout, theme, onThemeChange }) {
         </header>
 
         <section className="dashboard-content" id="overview">
-          {activePage === "analytics" ? (
+          {activePage === "leads" ? (
+            <Leads
+              leads={leads}
+              loading={loading}
+              error={error}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              paginatedLeads={paginatedLeads}
+              leadsPerPage={leadsPerPage}
+              setLeadsPerPage={setLeadsPerPage}
+              currentPage={safeCurrentPage}
+              setCurrentPage={setCurrentPage}
+              totalPages={totalPages}
+              onAddLead={() => setIsAddLeadOpen(true)}
+              onRefresh={() => setRefreshKey((key) => key + 1)}
+              onEditLead={setSelectedLead}
+              onDeleteLead={handleDeleteLead}
+              onViewLead={setDetailsLead}
+              onStatusChange={handleStatusChange}
+              deletingLeadId={deletingLeadId}
+            />
+          ) : activePage === "analytics" ? (
             <Analytics leads={leads} loading={loading} />
           ) : activePage === "settings" ? (
             <Settings
