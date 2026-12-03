@@ -442,6 +442,32 @@
   background: #dce6ff;
 }
 
+.lead-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.delete-lead-button {
+  padding: 7px 12px;
+  border: 1px solid #ffe0e0;
+  border-radius: 7px;
+  background: #fff0f0;
+  color: #d94848;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.delete-lead-button:hover {
+  background: #ffe0e0;
+}
+
+.delete-lead-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 @media (max-width: 600px) {
   .lead-header-actions {
     flex-wrap: wrap;

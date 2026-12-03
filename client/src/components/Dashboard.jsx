@@ -12,6 +12,7 @@ function Dashboard({ admin, onLogout }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [isAddLeadOpen, setIsAddLeadOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
+  const [deletingLeadId, setDeletingLeadId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -43,7 +44,28 @@ function Dashboard({ admin, onLogout }) {
       isMounted = false;
     };
   }, [refreshKey]);
+  const handleDeleteLead = async (lead) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${lead.name}?`
+    );
 
+    if (!confirmed) return;
+
+    setDeletingLeadId(lead.id);
+    setError("");
+
+    try {
+      await apiRequest(`/leads/${lead.id}`, {
+        method: "DELETE",
+      });
+
+      setRefreshKey((key) => key + 1);
+    } catch (err) {
+      setError(err.message || "Unable to delete lead.");
+    } finally {
+      setDeletingLeadId(null);
+    }
+  };
   const totalLeads = leads.length;
 
   const newLeads = leads.filter(
@@ -285,12 +307,22 @@ function Dashboard({ admin, onLogout }) {
                           </td>
 
                           <td>
-                            <button
-                              className="edit-lead-button"
-                              onClick={() => setSelectedLead(lead)}
-                            >
-                              Edit
-                            </button>
+                            <div className="lead-action-buttons">
+                              <button
+                                className="edit-lead-button"
+                                onClick={() => setSelectedLead(lead)}
+                              >
+                                Edit
+                              </button>
+
+                              <button
+                                className="delete-lead-button"
+                                onClick={() => handleDeleteLead(lead)}
+                                disabled={deletingLeadId === lead.id}
+                              >
+                                {deletingLeadId === lead.id ? "Deleting..." : "Delete"}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
