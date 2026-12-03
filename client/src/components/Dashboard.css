@@ -504,6 +504,25 @@
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
+.view-lead-button {
+  padding: 7px 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.view-lead-button:hover {
+  background: #dbeafe;
+}
+
+.lead-action-buttons {
+  flex-wrap: wrap;
+}
+
 @media (max-width: 600px) {
   .lead-filters {
     flex-direction: column;

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import AddLead from "./AddLead";
 import EditLead from "./EditLead";
+import LeadDetails from "./LeadDetails";
 import "./Dashboard.css";
 
 function Dashboard({ admin, onLogout }) {
@@ -15,6 +16,7 @@ function Dashboard({ admin, onLogout }) {
   const [deletingLeadId, setDeletingLeadId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [detailsLead, setDetailsLead] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -357,6 +359,12 @@ function Dashboard({ admin, onLogout }) {
                               >
                                 {deletingLeadId === lead.id ? "Deleting..." : "Delete"}
                               </button>
+                              <button
+                                className="view-lead-button"
+                                onClick={() => setDetailsLead(lead)}
+                              >
+                                View
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -383,6 +391,12 @@ function Dashboard({ admin, onLogout }) {
           lead={selectedLead}
           onClose={() => setSelectedLead(null)}
           onLeadUpdated={() => setRefreshKey((key) => key + 1)}
+        />
+      )}
+      {detailsLead && (
+        <LeadDetails
+          lead={detailsLead}
+          onClose={() => setDetailsLead(null)}
         />
       )}
     </div>
