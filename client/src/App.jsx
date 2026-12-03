@@ -1,6 +1,8 @@
+
 import { useEffect, useState } from "react";
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
+import LoadingScreen from "./components/LoadingScreen";
 import "./App.css";
 
 function App() {
@@ -23,22 +25,45 @@ function App() {
     return localStorage.getItem("crm_theme") || "light";
   });
 
+  const [isLoading, setIsLoading] = useState(() => {
+    return Boolean(
+      localStorage.getItem("crm_admin") &&
+      localStorage.getItem("crm_token")
+    );
+  });
+
   useEffect(() => {
     localStorage.setItem("crm_theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    if (!admin) return;
+
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [admin]);
+
   const handleLogin = (loggedInAdmin) => {
+    setIsLoading(true);
     setAdmin(loggedInAdmin);
   };
 
   const handleLogout = () => {
     localStorage.removeItem("crm_token");
     localStorage.removeItem("crm_admin");
+    setIsLoading(false);
     setAdmin(null);
   };
 
   if (!admin) {
     return <Login onLogin={handleLogin} />;
+  }
+
+  if (isLoading) {
+    return <LoadingScreen theme={theme} />;
   }
 
   return (
