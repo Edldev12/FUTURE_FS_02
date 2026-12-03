@@ -18,6 +18,9 @@ function Dashboard({ admin, onLogout }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [detailsLead, setDetailsLead] = useState(null);
   const [sortBy, setSortBy] = useState("newest");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [leadsPerPage, setLeadsPerPage] = useState(5);
+
 
   useEffect(() => {
     let isMounted = true;
@@ -102,7 +105,36 @@ function Dashboard({ admin, onLogout }) {
 
     return matchesSearch && matchesStatus;
   });
+  const sortedLeads = [...filteredLeads].sort((a, b) => {
+    switch (sortBy) {
+      case "oldest":
+        return new Date(a.created_at) - new Date(b.created_at);
 
+      case "name-asc":
+        return a.name.localeCompare(b.name);
+
+      case "name-desc":
+        return b.name.localeCompare(a.name);
+
+      case "newest":
+      default:
+        return new Date(b.created_at) - new Date(a.created_at);
+    }
+  });
+
+  const totalPages = Math.ceil(sortedLeads.length / leadsPerPage);
+
+  const safeCurrentPage = Math.min(
+    currentPage,
+    Math.max(totalPages, 1)
+  );
+
+  const startIndex = (safeCurrentPage - 1) * leadsPerPage;
+
+  const paginatedLeads = sortedLeads.slice(
+    startIndex,
+    startIndex + leadsPerPage
+  );
   const newLeads = leads.filter(
     (lead) => lead.status === "new"
   ).length;
@@ -278,12 +310,18 @@ function Dashboard({ admin, onLogout }) {
                 type="text"
                 placeholder="Search by name or email..."
                 value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
+                onChange={(event) => {
+                  setSearchTerm(event.target.value);
+                  setCurrentPage(1);
+                }}
               />
 
               <select
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
+                onChange={(event) => {
+                  setStatusFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
               >
                 <option value="all">All Statuses</option>
                 <option value="new">New</option>
@@ -292,7 +330,10 @@ function Dashboard({ admin, onLogout }) {
               </select>
               <select
                 value={sortBy}
-                onChange={(event) => setSortBy(event.target.value)}
+                onChange={(event) => {
+                  setSortBy(event.target.value);
+                  setCurrentPage(1);
+                }}
               >
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -332,94 +373,112 @@ function Dashboard({ admin, onLogout }) {
                   </thead>
 
                   <tbody>
-                    {[...filteredLeads]
-                      .sort((a, b) => {
-                        switch (sortBy) {
-                          case "oldest":
-                            return new Date(a.created_at) - new Date(b.created_at);
+                    {paginatedLeads.map((lead) => (
 
-                          case "name-asc":
-                            return a.name.localeCompare(b.name);
-
-                          case "name-desc":
-                            return b.name.localeCompare(a.name);
-
-                          case "newest":
-                          default:
-                            return new Date(b.created_at) - new Date(a.created_at);
-                        }
-                      })
-                      .slice(0, 5)
-                      .map((lead) => (
-
-                        <tr key={lead.id}>
-                          <td>
-                            <div className="lead-person">
-                              <div className="lead-avatar">
-                                {lead.name?.charAt(0).toUpperCase()}
-                              </div>
-
-                              <div>
-                                <strong>{lead.name}</strong>
-                                <span>{lead.email}</span>
-                              </div>
+                      <tr key={lead.id}>
+                        <td>
+                          <div className="lead-person">
+                            <div className="lead-avatar">
+                              {lead.name?.charAt(0).toUpperCase()}
                             </div>
-                          </td>
 
-                          <td>{lead.phone || "—"}</td>
-                          <td>{lead.source || "—"}</td>
+                            <div>
+                              <strong>{lead.name}</strong>
+                              <span>{lead.email}</span>
+                            </div>
+                          </div>
+                        </td>
 
-                          <td>
-                            <select
-                              className={`status-select ${lead.status}`}
-                              value={lead.status}
-                              onChange={(event) =>
-                                handleStatusChange(lead, event.target.value)
-                              }
+                        <td>{lead.phone || "—"}</td>
+                        <td>{lead.source || "—"}</td>
+
+                        <td>
+                          <select
+                            className={`status-select ${lead.status}`}
+                            value={lead.status}
+                            onChange={(event) =>
+                              handleStatusChange(lead, event.target.value)
+                            }
+                          >
+                            <option value="new">New</option>
+                            <option value="contacted">Contacted</option>
+                            <option value="converted">Converted</option>
+                          </select>
+                        </td>
+
+                        <td>
+                          {lead.created_at
+                            ? new Date(lead.created_at).toLocaleDateString()
+                            : "—"}
+                        </td>
+
+                        <td>
+                          <div className="lead-action-buttons">
+                            <button
+                              className="edit-lead-button"
+                              onClick={() => setSelectedLead(lead)}
                             >
-                              <option value="new">New</option>
-                              <option value="contacted">Contacted</option>
-                              <option value="converted">Converted</option>
-                            </select>
-                          </td>
+                              Edit
+                            </button>
 
-                          <td>
-                            {lead.created_at
-                              ? new Date(lead.created_at).toLocaleDateString()
-                              : "—"}
-                          </td>
-
-                          <td>
-                            <div className="lead-action-buttons">
-                              <button
-                                className="edit-lead-button"
-                                onClick={() => setSelectedLead(lead)}
-                              >
-                                Edit
-                              </button>
-
-                              <button
-                                className="delete-lead-button"
-                                onClick={() => handleDeleteLead(lead)}
-                                disabled={deletingLeadId === lead.id}
-                              >
-                                {deletingLeadId === lead.id ? "Deleting..." : "Delete"}
-                              </button>
-                              <button
-                                className="view-lead-button"
-                                onClick={() => setDetailsLead(lead)}
-                              >
-                                View
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                            <button
+                              className="delete-lead-button"
+                              onClick={() => handleDeleteLead(lead)}
+                              disabled={deletingLeadId === lead.id}
+                            >
+                              {deletingLeadId === lead.id ? "Deleting..." : "Delete"}
+                            </button>
+                            <button
+                              className="view-lead-button"
+                              onClick={() => setDetailsLead(lead)}
+                            >
+                              View
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
 
             )}
+            <div className="pagination">
+              <div className="pagination-size">
+                <label>Rows per page:</label>
+                <select
+                  value={leadsPerPage}
+                  onChange={(event) => {
+                    setLeadsPerPage(Number(event.target.value));
+                    setCurrentPage(1);
+                  }}
+                >
+                  <option value={5}>5</option>
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                </select>
+              </div>
+
+              <div className="pagination-controls">
+                <span>
+                  Page {safeCurrentPage} of {totalPages || 1}
+                </span>
+
+                <button
+                  onClick={() => setCurrentPage((page) => page - 1)}
+                  disabled={safeCurrentPage === 1}
+                >
+                  Previous
+                </button>
+
+                <button
+                  onClick={() => setCurrentPage((page) => page + 1)}
+                  disabled={safeCurrentPage >= totalPages}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           </section>
         </section>
       </main>
