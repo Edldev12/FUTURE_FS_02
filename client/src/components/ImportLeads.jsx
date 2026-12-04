@@ -51,22 +51,31 @@ const allowedStatuses = ["new", "contacted", "converted"];
 
 function ImportLeads({ onClose, onImportComplete }) {
   const [file, setFile] = useState(null);
+  const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
 
-  const handleImport = async () => {
-    if (!file) {
-      setError("Please select a CSV file.");
-      return;
-    }
+  const validRecords = records.filter(
+    (record) => record.errors.length === 0
+  );
 
-    setLoading(true);
+  const invalidRecords = records.filter(
+    (record) => record.errors.length > 0
+  );
+
+  const handleFileChange = async (event) => {
+    const selectedFile = event.target.files?.[0] || null;
+
+    setFile(selectedFile);
+    setRecords([]);
     setError("");
     setResult(null);
 
+    if (!selectedFile) return;
+
     try {
-      const text = (await file.text()).replace(/^\uFEFF/, "");
+      const text = (await selectedFile.text()).replace(/^\uFEFF/, "");
       const rows = parseCSV(text);
 
       if (rows.length < 2) {
@@ -89,12 +98,7 @@ function ImportLeads({ onClose, onImportComplete }) {
         );
       }
 
-      let imported = 0;
-      const failures = [];
-
-      for (let i = 1; i < rows.length; i += 1) {
-        const cells = rows[i];
-
+      const parsedRecords = rows.slice(1).map((cells, index) => {
         const lead = {
           name: cells[nameIndex] || "",
           email: cells[emailIndex] || "",
@@ -106,36 +110,70 @@ function ImportLeads({ onClose, onImportComplete }) {
               : "new",
         };
 
+        const errors = [];
+
         if (!lead.name.trim()) {
-          failures.push(`Row ${i + 1}: Name is required.`);
-          continue;
+          errors.push("Name is required");
         }
 
         if (!emailPattern.test(lead.email)) {
-          failures.push(`Row ${i + 1}: Invalid email address.`);
-          continue;
+          errors.push("Invalid email");
         }
 
         if (!allowedStatuses.includes(lead.status)) {
-          failures.push(`Row ${i + 1}: Invalid status.`);
-          continue;
+          errors.push("Invalid status");
         }
 
+        return {
+          rowNumber: index + 2,
+          lead,
+          errors,
+        };
+      });
+
+      setRecords(parsedRecords);
+    } catch (fileError) {
+      setError(fileError.message);
+    }
+  };
+
+  const handleImport = async () => {
+    if (validRecords.length === 0) {
+      setError("There are no valid records to import.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    let imported = 0;
+    const failures = invalidRecords.map(
+      (record) =>
+        `Row ${record.rowNumber}: ${record.errors.join(", ")}`
+    );
+
+    try {
+      for (const record of validRecords) {
         try {
           await apiRequest("/leads", {
             method: "POST",
-            body: lead,
+            body: record.lead,
           });
 
           imported += 1;
         } catch (requestError) {
           failures.push(
-            `Row ${i + 1}: ${requestError.message}`
+            `Row ${record.rowNumber}: ${requestError.message}`
           );
         }
       }
 
-      setResult({ imported, failed: failures.length, failures });
+      setResult({
+        imported,
+        failed: failures.length,
+        failures,
+      });
 
       if (imported > 0) {
         await onImportComplete();
@@ -153,7 +191,7 @@ function ImportLeads({ onClose, onImportComplete }) {
         <div className="import-leads-header">
           <div>
             <h2>Import Leads</h2>
-            <p>Upload a CSV file to add multiple leads.</p>
+            <p>Upload and preview your CSV records.</p>
           </div>
 
           <button
@@ -173,16 +211,12 @@ function ImportLeads({ onClose, onImportComplete }) {
             id="leads-csv-file"
             type="file"
             accept=".csv,text/csv"
-            onChange={(event) => {
-              setFile(event.target.files?.[0] || null);
-              setError("");
-              setResult(null);
-            }}
+            onChange={handleFileChange}
             disabled={loading}
           />
 
           <p className="import-hint">
-            Required columns: name, email. Optional: phone, source, status.
+            Required: name, email. Optional: phone, source, status.
             Status must be new, contacted, or converted.
           </p>
 
@@ -194,6 +228,59 @@ function ImportLeads({ onClose, onImportComplete }) {
 
           {error && (
             <p className="import-error">{error}</p>
+          )}
+
+          {records.length > 0 && (
+            <div className="import-preview">
+              <h3>CSV Preview</h3>
+
+              <div className="import-preview-summary">
+                <span>Total: {records.length}</span>
+                <span>Valid: {validRecords.length}</span>
+                <span>Invalid: {invalidRecords.length}</span>
+              </div>
+
+              <div className="import-preview-table-wrapper">
+                <table className="import-preview-table">
+                  <thead>
+                    <tr>
+                      <th>Row</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Phone</th>
+                      <th>Source</th>
+                      <th>Status</th>
+                      <th>Validation</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {records.map((record) => (
+                      <tr
+                        key={record.rowNumber}
+                        className={
+                          record.errors.length > 0
+                            ? "import-row-invalid"
+                            : "import-row-valid"
+                        }
+                      >
+                        <td>{record.rowNumber}</td>
+                        <td>{record.lead.name || "—"}</td>
+                        <td>{record.lead.email || "—"}</td>
+                        <td>{record.lead.phone || "—"}</td>
+                        <td>{record.lead.source || "—"}</td>
+                        <td>{record.lead.status}</td>
+                        <td>
+                          {record.errors.length === 0
+                            ? "Valid"
+                            : record.errors.join(", ")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           )}
 
           {result && (
@@ -226,9 +313,11 @@ function ImportLeads({ onClose, onImportComplete }) {
             type="button"
             className="import-submit-button"
             onClick={handleImport}
-            disabled={loading || !file}
+            disabled={loading || validRecords.length === 0}
           >
-            {loading ? "Importing..." : "Import Leads"}
+            {loading
+              ? "Importing..."
+              : `Import ${validRecords.length} Valid Leads`}
           </button>
         </div>
       </div>
