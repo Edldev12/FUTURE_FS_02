@@ -73,9 +73,16 @@ function Login({ onLogin }) {
           </button>
         </form>
 
-        <p className="login-footer">
-          Future CRM · Client Lead Management System
-        </p>
+        <div className="login-footer">
+          <p>
+            Future CRM · Client Lead Management System
+          </p>
+
+          <p>
+            Need our services?{" "}
+            <a href="/contact">Contact us</a>
+          </p>
+        </div>
       </section>
     </main>
   );

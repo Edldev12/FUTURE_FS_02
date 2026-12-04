@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
 import LoadingScreen from "./components/LoadingScreen";
+import ContactForm from "./components/ContactForm";
 import "./App.css";
 
 function App() {
@@ -32,9 +33,25 @@ function App() {
     );
   });
 
+  const [currentPath, setCurrentPath] = useState(
+    window.location.pathname
+  );
+
   useEffect(() => {
     localStorage.setItem("crm_theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    const handleNavigation = () => {
+      setCurrentPath(window.location.pathname);
+    };
+
+    window.addEventListener("popstate", handleNavigation);
+
+    return () => {
+      window.removeEventListener("popstate", handleNavigation);
+    };
+  }, []);
 
   useEffect(() => {
     if (!admin) return;
@@ -57,6 +74,10 @@ function App() {
     setIsLoading(false);
     setAdmin(null);
   };
+
+  if (currentPath === "/contact") {
+    return <ContactForm />;
+  }
 
   if (!admin) {
     return <Login onLogin={handleLogin} />;
