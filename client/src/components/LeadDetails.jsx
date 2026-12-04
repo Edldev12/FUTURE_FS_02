@@ -4,13 +4,27 @@ import "./LeadDetails.css";
 import { apiRequest } from "../services/api";
 
 function LeadDetails({ lead, onClose }) {
+  // Notes state
   const [notes, setNotes] = useState([]);
   const [noteText, setNoteText] = useState("");
   const [loadingNotes, setLoadingNotes] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
   const [deletingNoteId, setDeletingNoteId] = useState(null);
   const [notesError, setNotesError] = useState("");
+
+  // Follow-ups state
+  const [followups, setFollowups] = useState([]);
+  const [followupDate, setFollowupDate] = useState("");
+  const [followupDescription, setFollowupDescription] = useState("");
+  const [loadingFollowups, setLoadingFollowups] = useState(false);
+  const [savingFollowup, setSavingFollowup] = useState(false);
+  const [updatingFollowupId, setUpdatingFollowupId] = useState(null);
+  const [deletingFollowupId, setDeletingFollowupId] = useState(null);
+  const [followupsError, setFollowupsError] = useState("");
+
   const leadId = lead?.id;
+
+  // Load notes and follow-ups when the selected lead changes.
   useEffect(() => {
     if (!leadId) return;
 
@@ -38,7 +52,32 @@ function LeadDetails({ lead, onClose }) {
       }
     };
 
+    const loadFollowups = async () => {
+      setLoadingFollowups(true);
+      setFollowupsError("");
+      setFollowups([]);
+
+      try {
+        const data = await apiRequest(`/leads/${leadId}/followups`);
+
+        if (!cancelled) {
+          setFollowups(data.followups || []);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setFollowupsError(
+            error.message || "Failed to load follow-ups."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingFollowups(false);
+        }
+      }
+    };
+
     loadNotes();
+    loadFollowups();
 
     return () => {
       cancelled = true;
@@ -47,6 +86,7 @@ function LeadDetails({ lead, onClose }) {
 
   if (!lead) return null;
 
+  // Add a note.
   const handleAddNote = async (event) => {
     event.preventDefault();
 
@@ -78,15 +118,15 @@ function LeadDetails({ lead, onClose }) {
     }
   };
 
+  // Delete a note.
   const handleDeleteNote = async (noteId) => {
     setDeletingNoteId(noteId);
     setNotesError("");
 
     try {
-      await apiRequest(
-        `/leads/${lead.id}/notes/${noteId}`,
-        { method: "DELETE" }
-      );
+      await apiRequest(`/leads/${lead.id}/notes/${noteId}`, {
+        method: "DELETE",
+      });
 
       setNotes((previousNotes) =>
         previousNotes.filter((note) => note.id !== noteId)
@@ -95,6 +135,107 @@ function LeadDetails({ lead, onClose }) {
       setNotesError(error.message || "Failed to delete note.");
     } finally {
       setDeletingNoteId(null);
+    }
+  };
+
+  // Schedule a follow-up.
+  const handleAddFollowup = async (event) => {
+    event.preventDefault();
+
+    const trimmedDescription = followupDescription.trim();
+
+    if (!followupDate || !trimmedDescription) return;
+
+    setSavingFollowup(true);
+    setFollowupsError("");
+
+    try {
+      const data = await apiRequest(
+        `/leads/${lead.id}/followups`,
+        {
+          method: "POST",
+          body: {
+            followup_date: followupDate,
+            description: trimmedDescription,
+          },
+        }
+      );
+
+      if (data.followup) {
+        setFollowups((previousFollowups) =>
+          [...previousFollowups, data.followup].sort(
+            (a, b) =>
+              new Date(a.followup_date) -
+              new Date(b.followup_date)
+          )
+        );
+      }
+
+      setFollowupDate("");
+      setFollowupDescription("");
+    } catch (error) {
+      setFollowupsError(
+        error.message || "Failed to schedule follow-up."
+      );
+    } finally {
+      setSavingFollowup(false);
+    }
+  };
+
+  // Change follow-up status.
+  const handleUpdateFollowup = async (followupId, status) => {
+    setUpdatingFollowupId(followupId);
+    setFollowupsError("");
+
+    try {
+      const data = await apiRequest(
+        `/leads/${lead.id}/followups/${followupId}`,
+        {
+          method: "PUT",
+          body: { status },
+        }
+      );
+
+      if (data.followup) {
+        setFollowups((previousFollowups) =>
+          previousFollowups.map((followup) =>
+            followup.id === followupId
+              ? data.followup
+              : followup
+          )
+        );
+      }
+    } catch (error) {
+      setFollowupsError(
+        error.message || "Failed to update follow-up."
+      );
+    } finally {
+      setUpdatingFollowupId(null);
+    }
+  };
+
+  // Delete a follow-up.
+  const handleDeleteFollowup = async (followupId) => {
+    setDeletingFollowupId(followupId);
+    setFollowupsError("");
+
+    try {
+      await apiRequest(
+        `/leads/${lead.id}/followups/${followupId}`,
+        { method: "DELETE" }
+      );
+
+      setFollowups((previousFollowups) =>
+        previousFollowups.filter(
+          (followup) => followup.id !== followupId
+        )
+      );
+    } catch (error) {
+      setFollowupsError(
+        error.message || "Failed to delete follow-up."
+      );
+    } finally {
+      setDeletingFollowupId(null);
     }
   };
 
@@ -228,6 +369,145 @@ function LeadDetails({ lead, onClose }) {
                   >
                     {deletingNoteId === note.id ? "..." : "Delete"}
                   </button>
+                </article>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Follow-ups Section */}
+        <div className="lead-followups-section">
+          <div className="lead-followups-header">
+            <div>
+              <h3>Follow-ups</h3>
+              <p>Schedule and track your next client interactions.</p>
+            </div>
+
+            <span className="lead-followups-count">
+              {followups.length}{" "}
+              {followups.length === 1 ? "Follow-up" : "Follow-ups"}
+            </span>
+          </div>
+
+          <form
+            className="lead-followups-form"
+            onSubmit={handleAddFollowup}
+          >
+            <label htmlFor="followup-date">Date and time</label>
+            <input
+              id="followup-date"
+              type="datetime-local"
+              value={followupDate}
+              onChange={(event) =>
+                setFollowupDate(event.target.value)
+              }
+              required
+            />
+
+            <label htmlFor="followup-description">Description</label>
+            <textarea
+              id="followup-description"
+              value={followupDescription}
+              onChange={(event) =>
+                setFollowupDescription(event.target.value)
+              }
+              placeholder="What do you need to follow up about?"
+              rows={3}
+              required
+            />
+
+            <button
+              type="submit"
+              disabled={
+                savingFollowup ||
+                !followupDate ||
+                !followupDescription.trim()
+              }
+            >
+              {savingFollowup ? "Scheduling..." : "Schedule Follow-up"}
+            </button>
+          </form>
+
+          {followupsError && (
+            <p className="lead-followups-error" role="alert">
+              {followupsError}
+            </p>
+          )}
+
+          <div className="lead-followups-list">
+            {loadingFollowups ? (
+              <p className="lead-followups-message">
+                Loading follow-ups...
+              </p>
+            ) : followups.length === 0 ? (
+              <p className="lead-followups-message">
+                No follow-ups scheduled yet.
+              </p>
+            ) : (
+              followups.map((followup) => (
+                <article
+                  className="lead-followup-item"
+                  key={followup.id}
+                >
+                  <div className="lead-followup-content">
+                    <p>{followup.description}</p>
+
+                    <span>
+                      {followup.followup_date
+                        ? new Date(
+                          followup.followup_date
+                        ).toLocaleString()
+                        : "Date unavailable"}
+                    </span>
+
+                    <span
+                      className={`lead-followup-status ${followup.status}`}
+                    >
+                      {followup.status}
+                    </span>
+                  </div>
+
+                  <div className="lead-followup-actions">
+                    <button
+                      type="button"
+                      className="lead-followup-status-button"
+                      onClick={() =>
+                        handleUpdateFollowup(
+                          followup.id,
+                          followup.status === "pending"
+                            ? "completed"
+                            : "pending"
+                        )
+                      }
+                      disabled={
+                        updatingFollowupId === followup.id ||
+                        deletingFollowupId === followup.id
+                      }
+                    >
+                      {updatingFollowupId === followup.id
+                        ? "..."
+                        : followup.status === "pending"
+                          ? "Complete"
+                          : "Reopen"}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="lead-followup-delete"
+                      onClick={() =>
+                        handleDeleteFollowup(followup.id)
+                      }
+                      disabled={
+                        deletingFollowupId === followup.id ||
+                        updatingFollowupId === followup.id
+                      }
+                      aria-label={`Delete follow-up ${followup.id}`}
+                    >
+                      {deletingFollowupId === followup.id
+                        ? "..."
+                        : "Delete"}
+                    </button>
+                  </div>
                 </article>
               ))
             )}
