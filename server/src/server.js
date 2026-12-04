@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import pool from "./config/database.js";
-
+import contactRoutes from "./routes/contact.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import leadsRoutes from "./routes/leads.routes.js";
 
@@ -24,7 +24,7 @@ app.use(express.json());
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/leads", leadsRoutes);
-
+app.use("/api/contact", contactRoutes);
 // Health check
 app.get("/", (req, res) => {
   res.status(200).json({
