@@ -15,11 +15,18 @@ import {
   deleteLeadNote,
 } from "../controllers/notes.controller.js";
 
+import {
+  getLeadFollowups,
+  createLeadFollowup,
+  updateLeadFollowup,
+  deleteLeadFollowup,
+} from "../controllers/followups.controller.js";
+
 import authenticateAdmin from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-// All lead and note endpoints require admin authentication
+// All endpoints require admin authentication
 router.use(authenticateAdmin);
 
 // Lead endpoints
@@ -33,5 +40,11 @@ router.delete("/:id", deleteLead);
 router.get("/:leadId/notes", getLeadNotes);
 router.post("/:leadId/notes", createLeadNote);
 router.delete("/:leadId/notes/:noteId", deleteLeadNote);
+
+// Lead follow-up endpoints
+router.get("/:leadId/followups", getLeadFollowups);
+router.post("/:leadId/followups", createLeadFollowup);
+router.put("/:leadId/followups/:followupId", updateLeadFollowup);
+router.delete("/:leadId/followups/:followupId", deleteLeadFollowup);
 
 export default router;
